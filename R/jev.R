@@ -42,9 +42,10 @@ jev = function(state,
                on_error = c('warn', 'stop'),
                max_active = 5,
                progress = TRUE,
-               rpm = 1000) {
+               rpm = 1000,
+               verbose = jev_verbose()) {
     on_error = arg_match(on_error)
-    reqs = jev_request(state, questions, model = model, rpm = rpm)
+    reqs = jev_request(state, questions, model = model, rpm = rpm, verbose = verbose)
     resps = jev_perform(reqs, on_error = on_error, max_active = max_active, progress = progress)
     answers = jev_parse(resps, questions)
 

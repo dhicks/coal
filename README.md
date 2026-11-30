@@ -94,6 +94,20 @@ answers |>
 
 Keep `.jev_model` with saved results. `jev-latest` points at a new model when TypeSafe ships a release, so answers can change without any change to your code; pin a versioned id once thresholds are tuned.
 
+## Choosing a model
+
+`jev()` uses `jev-latest` unless told otherwise. Three ways to select a model, in order of precedence:
+
+```r
+jev(state, spec, model = 'jev-1.14.0')    # one call
+options(coal.model = 'jev-1.14.0')        # the session
+Sys.setenv(TYPESAFE_DEFAULT_MODEL = 'jev-1.14.0')  # the environment, as in TypeSafe's Python SDK
+```
+
+Any model other than `jev-latest` prints a message naming it. Silence the message with `verbose = FALSE` or `options(coal.verbose = FALSE)`.
+
+Identical requests do not return identical probabilities. In a 100-request test, `jev-1.14.0` returned 9 distinct responses, with confidence varying by up to 0.03. The top choice did not change. Do not compare probabilities for equality or put thresholds within a few hundredths of expected values.
+
 ## Raw JSON and HTTP responses
 
 `jev()` runs three stages that can also be called separately. `httr2`'s own accessors work on the middle one:

@@ -4,18 +4,21 @@
 
 #' Jev API configuration
 #'
-#' Read the API key, base URL, and default model from environment variables. The variables and defaults match TypeSafe's Python SDK.
+#' Read the API key, base URL, and default model from environment variables, and the default model and message verbosity from R options. The variables and defaults match TypeSafe's Python SDK.
 #'
 #' @details
-#' | Function | Variable | Default |
-#' | -------- | -------- | ------- |
-#' | `jev_key()` | `TYPESAFE_API_KEY` | none; unset is an error |
-#' | `jev_base_url()` | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` |
-#' | `jev_default_model()` | `TYPESAFE_DEFAULT_MODEL` | `jev-latest` |
+#' | Function | Option | Variable | Default |
+#' | -------- | ------ | -------- | ------- |
+#' | `jev_key()` | none | `TYPESAFE_API_KEY` | none; unset is an error |
+#' | `jev_base_url()` | none | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` |
+#' | `jev_default_model()` | `coal.model` | `TYPESAFE_DEFAULT_MODEL` | `jev-latest` |
+#' | `jev_verbose()` | `coal.verbose` | none | `TRUE` |
+#'
+#' For the default model, the option takes precedence over the environment variable.
 #'
 #' Keep the key in a `.env` file that is not under version control, and load it with [readRenviron()] or `dotenv::load_dot_env()`.
 #'
-#' @return A string.
+#' @return A string, except `jev_verbose()`, which returns `TRUE` or `FALSE`.
 #' @name jev_config
 #' @examples
 #' jev_base_url()
@@ -46,6 +49,14 @@ jev_base_url = function() {
 #' @rdname jev_config
 #' @export
 jev_default_model = function() {
+    model = getOption('coal.model', '')
+    if (nzchar(model)) return(model)
     model = Sys.getenv('TYPESAFE_DEFAULT_MODEL')
     if (nzchar(model)) model else 'jev-latest'
+}
+
+#' @rdname jev_config
+#' @export
+jev_verbose = function() {
+    isTRUE(getOption('coal.verbose', TRUE))
 }

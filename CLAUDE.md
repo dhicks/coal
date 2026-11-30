@@ -36,7 +36,7 @@ Rscript -e "readRenviron('.env'); devtools::load_all(); testthat::test_file('tes
 
 ## Documentation
 
-- `jev-docs/` is a condensed local reference. Start with `jev-docs/README.md`. It was written on 2026-09-20 for `jev-1.13.0`.
+- `jev-docs/` is a condensed local reference. Start with `jev-docs/README.md`. It was written on 2026-09-20 for `jev-1.13.0`; only `models-and-limits.md` has been updated for `jev-1.14.0`.
 - Source: https://docs.typesafe.ai. Full index: https://docs.typesafe.ai/llms.txt. Every page has a Markdown version at its URL plus `.md`.
 - The Python SDK docs define the reference client behavior (defaults, retries, error types). See `jev-docs/sdk-behavior.md`.
 
@@ -46,7 +46,8 @@ Rscript -e "readRenviron('.env'); devtools::load_all(); testthat::test_file('tes
 - `questions` is a map from an id you choose to a typed question (`noul`, `choice`, `score`). Answers return under the same ids. Ids are not sent to the model.
 - Answers: `noul` has one number in [0, 1]. `choice` has `choice`, `probabilities`, `confidence`. `score` has `score`, `legend`, `probabilities`, `confidence`.
 - Score levels are numbered from 0 (array index), and `probabilities` and `legend` use those numbers as **string** keys. R indexing starts at 1, so convert explicitly.
-- Use the alias `jev-latest` for exploration. Pin `jev-1.13.0` when thresholds are tuned, and store the response's `model` field with results.
+- Use the alias `jev-latest` (currently `jev-1.14.0`) for exploration. Pin a versioned id such as `jev-1.14.0` when thresholds are tuned, and store the response's `model` field with results. Select a model with `jev(model = )`, `options(coal.model = )`, or `TYPESAFE_DEFAULT_MODEL`, in that order of precedence.
+- Responses are not deterministic: identical requests vary in probabilities by a few hundredths on both 1.13 and 1.14 (`jev-docs/models-and-limits.md`).
 - Retry 408, 429, and 5xx (including 529) with backoff, honoring `Retry-After`. Do not retry 401 or 422.
 
 ## Credentials

@@ -83,6 +83,42 @@ test_that('configuration falls back to the documented defaults', {
     expect_equal(jev_default_model(), 'jev-1.13.0')
 })
 
+test_that('the coal.model option takes precedence over the environment variable', {
+    withr::local_envvar(c(TYPESAFE_DEFAULT_MODEL = 'jev-1.13.0'))
+    withr::local_options(coal.model = 'jev-1.14.0')
+    expect_equal(jev_default_model(), 'jev-1.14.0')
+
+    withr::local_options(coal.model = NULL)
+    expect_equal(jev_default_model(), 'jev-1.13.0')
+})
+
+test_that('an explicit model reaches the request body', {
+    local_fake_key()
+    req = jev_request('a state', fixture_spec(), model = 'jev-1.14.0', verbose = FALSE)[[1]]
+    expect_equal(req$body$data$model, 'jev-1.14.0')
+})
+
+test_that('a model that is not a single string is an error', {
+    local_fake_key()
+    expect_error(jev_request('a state', fixture_spec(), model = c('a', 'b')), 'model')
+    expect_error(jev_request('a state', fixture_spec(), model = NA_character_), 'model')
+})
+
+test_that('a model other than jev-latest is announced, once per call', {
+    local_fake_key()
+    expect_message(jev_request(c('a', 'b'), fixture_spec(), model = 'jev-1.14.0'), 'jev-1.14.0')
+    expect_no_message(jev_request('a state', fixture_spec(), model = 'jev-latest'))
+})
+
+test_that('verbose = FALSE and the coal.verbose option silence the model message', {
+    local_fake_key()
+    expect_no_message(jev_request('a state', fixture_spec(), model = 'jev-1.14.0', verbose = FALSE))
+
+    withr::local_options(coal.verbose = FALSE)
+    expect_false(jev_verbose())
+    expect_no_message(jev_request('a state', fixture_spec(), model = 'jev-1.14.0'))
+})
+
 test_that('requests are throttled per host', {
     local_fake_key()
     req = jev_request('a state', fixture_spec(), rpm = 600)[[1]]

@@ -76,8 +76,22 @@ test_that('jev passes the model through and records the one that answered', {
         httr2::response_json(body = fixture_body(list(is_urgent = fixture_noul())))
     })
 
-    answers = jev('a state', fixture_spec()['is_urgent'], model = 'jev-1.13.0', progress = FALSE)
+    answers = jev('a state', fixture_spec()['is_urgent'], model = 'jev-1.13.0', progress = FALSE, verbose = FALSE)
 
     expect_equal(seen, 'jev-1.13.0')
     expect_equal(answers$.jev_model, 'jev-1.13.0')
+})
+
+test_that('jev sends jev-latest when no model is given', {
+    local_fake_key()
+    withr::local_envvar(c(TYPESAFE_DEFAULT_MODEL = ''))
+    withr::local_options(coal.model = NULL)
+    seen = NULL
+    httr2::local_mocked_responses(function(req) {
+        seen <<- req$body$data$model
+        httr2::response_json(body = fixture_body(list(is_urgent = fixture_noul())))
+    })
+
+    expect_no_message(jev('a state', fixture_spec()['is_urgent'], progress = FALSE))
+    expect_equal(seen, 'jev-latest')
 })

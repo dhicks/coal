@@ -1,6 +1,6 @@
 # Jev quick reference
 
-Agent-oriented condensation of the TypeSafe docs (https://docs.typesafe.ai). Retrieved 2026-09-20 for model `jev-1.13.0`. These files omit most examples and all Python and JavaScript SDK API detail. For anything not covered, fetch the source page.
+Agent-oriented condensation of the TypeSafe docs (https://docs.typesafe.ai). Retrieved 2026-09-20 for model `jev-1.13.0`; the model list, aliases, and determinism notes in `models-and-limits.md` were updated 2026-11-30 for `jev-1.14.0`. The other files still describe 1.13. These files omit most examples and all Python and JavaScript SDK API detail. For anything not covered, fetch the source page.
 
 Jev is TypeSafe's first "System One" model: it evaluates a `state` against typed questions (Choice, Score, Noul) and returns probabilities and confidence, not generated text.
 

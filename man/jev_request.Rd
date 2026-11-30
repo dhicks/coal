@@ -4,16 +4,24 @@
 \alias{jev_request}
 \title{Build Jev requests without sending them}
 \usage{
-jev_request(state, questions, model = jev_default_model(), rpm = 1000)
+jev_request(
+  state,
+  questions,
+  model = jev_default_model(),
+  rpm = 1000,
+  verbose = jev_verbose()
+)
 }
 \arguments{
 \item{state}{The text to evaluate, as a character vector or a list of single strings. Each element is one state and gets its own request. JSON object and array states are not supported yet.}
 
 \item{questions}{A named list of questions, each from \code{\link[=jev_noul]{jev_noul()}}, \code{\link[=jev_choice]{jev_choice()}}, or \code{\link[=jev_score]{jev_score()}}, or a hand-written list with the same shape. The names are ids you choose; answers come back under them. The ids are not sent to the model.}
 
-\item{model}{The model to evaluate with. Defaults to \code{\link[=jev_default_model]{jev_default_model()}}. Use \code{jev-latest} while exploring and pin a versioned id such as \verb{jev-1.13.0} once thresholds are tuned.}
+\item{model}{The model to evaluate with. Defaults to \code{\link[=jev_default_model]{jev_default_model()}}, which is \code{jev-latest} unless the \code{coal.model} option or the \code{TYPESAFE_DEFAULT_MODEL} environment variable is set. Use \code{jev-latest} while exploring and pin a versioned id such as \verb{jev-1.14.0} once thresholds are tuned.}
 
 \item{rpm}{Requests per minute to throttle to. The documented limit is 1,200.}
+
+\item{verbose}{If \code{TRUE}, print a message naming the model whenever it is not \code{jev-latest}. Defaults to \code{\link[=jev_verbose]{jev_verbose()}}.}
 }
 \value{
 A list of \code{httr2_request} objects, one per element of \code{state}, in the same order.

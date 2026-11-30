@@ -6,8 +6,9 @@
 #'
 #' @param state The text to evaluate, as a character vector or a list of single strings. Each element is one state and gets its own request. JSON object and array states are not supported yet.
 #' @param questions A named list of questions, each from [jev_noul()], [jev_choice()], or [jev_score()], or a hand-written list with the same shape. The names are ids you choose; answers come back under them. The ids are not sent to the model.
-#' @param model The model to evaluate with. Defaults to [jev_default_model()]. Use `jev-latest` while exploring and pin a versioned id such as `jev-1.13.0` once thresholds are tuned.
+#' @param model The model to evaluate with. Defaults to [jev_default_model()], which is `jev-latest` unless the `coal.model` option or the `TYPESAFE_DEFAULT_MODEL` environment variable is set. Use `jev-latest` while exploring and pin a versioned id such as `jev-1.14.0` once thresholds are tuned.
 #' @param rpm Requests per minute to throttle to. The documented limit is 1,200.
+#' @param verbose If `TRUE`, print a message naming the model whenever it is not `jev-latest`. Defaults to [jev_verbose()].
 #'
 #' @return A list of `httr2_request` objects, one per element of `state`, in the same order.
 #' @export
@@ -18,10 +19,11 @@
 #' reqs = jev_request('Help! My payouts have been failing.', spec)
 #' reqs[[1]]
 #' }
-jev_request = function(state, questions, model = jev_default_model(), rpm = 1000) {
+jev_request = function(state, questions, model = jev_default_model(), rpm = 1000, verbose = jev_verbose()) {
     state = check_state(state)
     check_questions(questions)
     check_string(model, arg = 'model')
+    if (verbose && model != 'jev-latest') cli_inform('Using model {.val {model}}.')
 
     base = jev_base_request(rpm) |>
         req_url_path_append('v1', 'systemone')
