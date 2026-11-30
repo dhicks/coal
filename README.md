@@ -22,7 +22,7 @@ TYPESAFE_API_KEY=sk-...
 readRenviron('.env')
 ```
 
-`.env` is gitignored. `TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` are also read if set.
+`.env` is gitignored. `TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` are also read if set. The key is not needed with the local Ollama backend (see [Choosing a backend](#choosing-a-backend)).
 
 ## Use
 
@@ -94,9 +94,28 @@ answers |>
 
 Keep `.jev_model` with saved results. `jev-latest` points at a new model when TypeSafe ships a release, so answers can change without any change to your code; pin a versioned id once thresholds are tuned.
 
+## Choosing a backend
+
+`jev()` sends requests to TypeSafe's hosted API unless told otherwise. It can instead send the same requests to [nimble](https://ollama.com/library/nimble), a 9B decision model from Bespoke Labs, running on a local Ollama server. Three ways to select the backend, in order of precedence:
+
+```r
+jev(state, spec, backend = 'ollama')    # one call
+options(coal.backend = 'ollama')        # the session
+Sys.setenv(TYPESAFE_BACKEND = 'ollama') # the environment
+```
+
+The `ollama` backend:
+
+- needs no API key and sends no `Authorization` header;
+- uses `OLLAMA_HOST` if set, and `http://localhost:11434` otherwise;
+- uses the model `nimble:9b`, which you install with `ollama pull nimble:9b`;
+- accepts at most 64 questions per request, and `jev()` stops with an error above that. The model page also limits the prompt to 8,192 tokens and the request body to 64 KiB; coal does not check those.
+
+Nimble returns the same answer types and columns as Jev, but its probabilities and confidences differ, so tune thresholds separately for each model. `jev_models(backend = 'ollama')` lists every model installed on the server, not only decision models.
+
 ## Choosing a model
 
-`jev()` uses `jev-latest` unless told otherwise. Three ways to select a model, in order of precedence:
+`jev()` uses `jev-latest` on the `typesafe` backend and `nimble:9b` on the `ollama` backend unless told otherwise. Three ways to select a model, in order of precedence:
 
 ```r
 jev(state, spec, model = 'jev-1.14.0')    # one call
@@ -104,9 +123,13 @@ options(coal.model = 'jev-1.14.0')        # the session
 Sys.setenv(TYPESAFE_DEFAULT_MODEL = 'jev-1.14.0')  # the environment, as in TypeSafe's Python SDK
 ```
 
-Any model other than `jev-latest` prints a message naming it. Silence the message with `verbose = FALSE` or `options(coal.verbose = FALSE)`.
+A model chosen this way applies to whichever backend is active, so unset it when switching to `ollama`.
 
-Identical requests do not return identical probabilities. In a 100-request test, `jev-1.14.0` returned 9 distinct responses, with confidence varying by up to 0.03. The top choice did not change. Do not compare probabilities for equality or put thresholds within a few hundredths of expected values.
+Any model other than the backend's default prints a message naming it. Silence the message with `verbose = FALSE` or `options(coal.verbose = FALSE)`.
+
+On the `typesafe` backend, identical requests do not return identical probabilities. In a 100-request test, `jev-1.14.0` returned 9 distinct responses, with confidence varying by up to 0.03. The top choice did not change. Do not compare probabilities for equality or put thresholds within a few hundredths of expected values.
+
+`nimble:9b` on the `ollama` backend returned identical probabilities for identical requests in testing.
 
 ## Raw JSON and HTTP responses
 

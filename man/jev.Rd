@@ -7,12 +7,13 @@
 jev(
   state,
   questions,
-  model = jev_default_model(),
+  model = jev_default_model(backend),
   on_error = c("warn", "stop"),
   max_active = 5,
   progress = TRUE,
   rpm = 1000,
-  verbose = jev_verbose()
+  verbose = jev_verbose(),
+  backend = jev_backend()
 )
 }
 \arguments{
@@ -34,7 +35,9 @@ jev(
 
 \item{rpm}{Requests per minute to throttle to. The documented limit is 1,200.}
 
-\item{verbose}{If \code{TRUE}, print a message naming the model whenever it is not \code{jev-latest}. Defaults to \code{\link[=jev_verbose]{jev_verbose()}}.}
+\item{verbose}{If \code{TRUE}, print a message naming the model whenever it is not the backend's default alias (\code{jev-latest} or \verb{nimble:9b}). Defaults to \code{\link[=jev_verbose]{jev_verbose()}}.}
+
+\item{backend}{\code{'typesafe'} for TypeSafe's hosted API or \code{'ollama'} for a local Ollama server, which needs no API key and serves \verb{nimble:9b} at \code{OLLAMA_HOST} (default \verb{http://localhost:11434}). Defaults to \code{\link[=jev_backend]{jev_backend()}}. Nimble accepts at most 64 questions per request, a prompt that fits in 8,192 tokens, and a body of at most 64 KiB; coal checks only the question count.}
 }
 \value{
 A tibble with one row per element of \code{state}, in the same order, with the columns described in \code{\link[=jev_parse]{jev_parse()}}. Because the result is a data frame of the right height, \code{\link[dplyr:mutate]{dplyr::mutate()}} splices its columns onto the data frame the states came from.
@@ -48,6 +51,11 @@ Sends each element of \code{state} to Jev with the same \code{questions} and ret
 \section{Asking good questions}{
 
 Send every question for a state in one call, including ones that matter only for some inputs, and let your own code decide which answers to use; a second call is justified only when it cannot be built without the first answer. Keep arithmetic, counting, and date comparison in R, where they are exact. Gate actions on \verb{_conf} for choices and scores, and on two cutoffs of the value itself for nouls. \verb{jev-docs/} in this repository has the details.
+}
+
+\section{Running locally with Ollama}{
+
+\code{backend = 'ollama'} sends the same requests to a local Ollama server, which serves the \verb{nimble:9b} decision model from Bespoke Labs. Pull it with \verb{ollama pull nimble:9b}. No API key is needed. Set \code{options(coal.backend = 'ollama')} or \code{TYPESAFE_BACKEND=ollama} to make it the default. Nimble returns the same answer types, but its probabilities and confidences differ from Jev's, so tune thresholds separately for each model. A single local server processes requests largely one at a time, so lowering \code{max_active} may not slow a batch down.
 }
 
 \examples{

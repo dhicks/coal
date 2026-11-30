@@ -56,3 +56,32 @@ test_that('jev_models lists the aliases', {
     expect_named(models, c('name', 'description', 'release_date'))
     expect_true('jev-latest' %in% models$name)
 })
+
+## Ollama ----
+## Skipped unless a local Ollama server answers and has nimble:9b installed.
+
+skip_ollama = function() {
+    skip_on_ci()
+    models = tryCatch(jev_models('ollama')$name, error = function(e) character(0))
+    skip_if(!'nimble:9b' %in% models, 'Ollama is not running or nimble:9b is not installed')
+}
+
+test_that('nimble on Ollama returns the documented answer shapes', {
+    skip_ollama()
+
+    answers = jev(
+        'Help! My payouts have been failing for 3 days.',
+        fixture_spec(),
+        backend = 'ollama',
+        progress = FALSE
+    )
+
+    expect_equal(nrow(answers), 1)
+    expect_true(is.na(answers$.jev_error))
+    expect_true(answers$department %in% c('billing', 'technical', 'sales'))
+    expect_equal(sum(answers$department_probs[[1]]), 1, tolerance = 1e-6)
+    expect_true(answers$frustration >= 0 && answers$frustration <= 2)
+    expect_named(answers$frustration_probs[[1]], c('0', '1', '2'))
+    expect_true(answers$is_urgent >= 0 && answers$is_urgent <= 1)
+    expect_match(answers$.jev_model, '^nimble')
+})

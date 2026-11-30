@@ -2,19 +2,25 @@
 % Please edit documentation in R/config.R
 \name{jev_config}
 \alias{jev_config}
+\alias{jev_backend}
 \alias{jev_key}
 \alias{jev_base_url}
 \alias{jev_default_model}
 \alias{jev_verbose}
 \title{Jev API configuration}
 \usage{
+jev_backend()
+
 jev_key()
 
-jev_base_url()
+jev_base_url(backend = jev_backend())
 
-jev_default_model()
+jev_default_model(backend = jev_backend())
 
 jev_verbose()
+}
+\arguments{
+\item{backend}{\code{'typesafe'} or \code{'ollama'}. Defaults to \code{jev_backend()}.}
 }
 \value{
 A string, except \code{jev_verbose()}, which returns \code{TRUE} or \code{FALSE}.
@@ -25,18 +31,20 @@ Read the API key, base URL, and default model from environment variables, and th
 \details{
 \tabular{llll}{
    Function \tab Option \tab Variable \tab Default \cr
+   \code{jev_backend()} \tab \code{coal.backend} \tab \code{TYPESAFE_BACKEND} \tab \code{typesafe} \cr
    \code{jev_key()} \tab none \tab \code{TYPESAFE_API_KEY} \tab none; unset is an error \cr
-   \code{jev_base_url()} \tab none \tab \code{TYPESAFE_BASE_URL} \tab \verb{https://api.typesafe.ai} \cr
-   \code{jev_default_model()} \tab \code{coal.model} \tab \code{TYPESAFE_DEFAULT_MODEL} \tab \code{jev-latest} \cr
+   \code{jev_base_url()} \tab none \tab \code{TYPESAFE_BASE_URL} (\code{typesafe}), \code{OLLAMA_HOST} (\code{ollama}) \tab \verb{https://api.typesafe.ai} (\code{typesafe}), \verb{http://localhost:11434} (\code{ollama}) \cr
+   \code{jev_default_model()} \tab \code{coal.model} \tab \code{TYPESAFE_DEFAULT_MODEL} \tab \code{jev-latest} (\code{typesafe}), \verb{nimble:9b} (\code{ollama}) \cr
    \code{jev_verbose()} \tab \code{coal.verbose} \tab none \tab \code{TRUE} \cr
 }
 
 
-For the default model, the option takes precedence over the environment variable.
+The backend is \code{typesafe} for TypeSafe's hosted API or \code{ollama} for a model served by a local Ollama server. The \code{ollama} backend sends no API key. For the backend and the default model, the option takes precedence over the environment variable, and either takes precedence over the built-in default.
 
 Keep the key in a \code{.env} file that is not under version control, and load it with \code{\link[=readRenviron]{readRenviron()}} or \code{dotenv::load_dot_env()}.
 }
 \examples{
 jev_base_url()
 jev_default_model()
+jev_default_model('ollama')
 }

@@ -4,7 +4,10 @@
 \alias{jev_models}
 \title{List the models the account can use}
 \usage{
-jev_models()
+jev_models(backend = jev_backend())
+}
+\arguments{
+\item{backend}{\code{'typesafe'} or \code{'ollama'}. Defaults to \code{\link[=jev_backend]{jev_backend()}}. For \code{'ollama'} the list holds every model installed on the server, not only decision models, and \code{description} and \code{release_date} are \code{NA}.}
 }
 \value{
 A tibble with columns \code{name}, \code{description}, and \code{release_date}. The endpoint currently lists aliases such as \code{jev-latest} only; versioned ids such as \verb{jev-1.13.0} are accepted by \code{\link[=jev]{jev()}} even when absent here.

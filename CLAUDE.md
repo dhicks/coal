@@ -47,7 +47,8 @@ Rscript -e "readRenviron('.env'); devtools::load_all(); testthat::test_file('tes
 - Answers: `noul` has one number in [0, 1]. `choice` has `choice`, `probabilities`, `confidence`. `score` has `score`, `legend`, `probabilities`, `confidence`.
 - Score levels are numbered from 0 (array index), and `probabilities` and `legend` use those numbers as **string** keys. R indexing starts at 1, so convert explicitly.
 - Use the alias `jev-latest` (currently `jev-1.14.0`) for exploration. Pin a versioned id such as `jev-1.14.0` when thresholds are tuned, and store the response's `model` field with results. Select a model with `jev(model = )`, `options(coal.model = )`, or `TYPESAFE_DEFAULT_MODEL`, in that order of precedence.
-- Responses are not deterministic: identical requests vary in probabilities by a few hundredths on both 1.13 and 1.14 (`jev-docs/models-and-limits.md`).
+- Ollama backend: `backend = 'ollama'` (or `options(coal.backend = 'ollama')`, or `TYPESAFE_BACKEND`) sends the same request to `POST {OLLAMA_HOST}/v1/systemone`, default `http://localhost:11434`, with no `Authorization` header and default model `nimble:9b` (Bespoke Labs, https://ollama.com/library/nimble). Limits from the model page: 64 questions per request, an 8,192-token prompt, a 64 KiB body. `GET /v1/models` returns `{data: [{id}]}` instead of `{models: [{name}]}`. Nimble's probabilities and confidences differ from Jev's, so tune thresholds per model.
+- Jev responses are not deterministic: identical requests vary in probabilities by a few hundredths on both 1.13 and 1.14 (`jev-docs/models-and-limits.md`). `nimble:9b` on Ollama returned identical probabilities for identical requests in testing.
 - Retry 408, 429, and 5xx (including 529) with backoff, honoring `Retry-After`. Do not retry 401 or 422.
 
 ## Credentials

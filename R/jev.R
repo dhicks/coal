@@ -14,6 +14,9 @@
 #' @section Asking good questions:
 #' Send every question for a state in one call, including ones that matter only for some inputs, and let your own code decide which answers to use; a second call is justified only when it cannot be built without the first answer. Keep arithmetic, counting, and date comparison in R, where they are exact. Gate actions on `_conf` for choices and scores, and on two cutoffs of the value itself for nouls. `jev-docs/` in this repository has the details.
 #'
+#' @section Running locally with Ollama:
+#' `backend = 'ollama'` sends the same requests to a local Ollama server, which serves the `nimble:9b` decision model from Bespoke Labs. Pull it with `ollama pull nimble:9b`. No API key is needed. Set `options(coal.backend = 'ollama')` or `TYPESAFE_BACKEND=ollama` to make it the default. Nimble returns the same answer types, but its probabilities and confidences differ from Jev's, so tune thresholds separately for each model. A single local server processes requests largely one at a time, so lowering `max_active` may not slow a batch down.
+#'
 #' @export
 #' @examples
 #' spec = list(
@@ -38,14 +41,15 @@
 #' }
 jev = function(state,
                questions,
-               model = jev_default_model(),
+               model = jev_default_model(backend),
                on_error = c('warn', 'stop'),
                max_active = 5,
                progress = TRUE,
                rpm = 1000,
-               verbose = jev_verbose()) {
+               verbose = jev_verbose(),
+               backend = jev_backend()) {
     on_error = arg_match(on_error)
-    reqs = jev_request(state, questions, model = model, rpm = rpm, verbose = verbose)
+    reqs = jev_request(state, questions, model = model, rpm = rpm, verbose = verbose, backend = backend)
     resps = jev_perform(reqs, on_error = on_error, max_active = max_active, progress = progress)
     answers = jev_parse(resps, questions)
 

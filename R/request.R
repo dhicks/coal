@@ -8,7 +8,8 @@
 #' @param questions A named list of questions, each from [jev_noul()], [jev_choice()], or [jev_score()], or a hand-written list with the same shape. The names are ids you choose; answers come back under them. The ids are not sent to the model.
 #' @param model The model to evaluate with. Defaults to [jev_default_model()], which is `jev-latest` unless the `coal.model` option or the `TYPESAFE_DEFAULT_MODEL` environment variable is set. Use `jev-latest` while exploring and pin a versioned id such as `jev-1.14.0` once thresholds are tuned.
 #' @param rpm Requests per minute to throttle to. The documented limit is 1,200.
-#' @param verbose If `TRUE`, print a message naming the model whenever it is not `jev-latest`. Defaults to [jev_verbose()].
+#' @param verbose If `TRUE`, print a message naming the model whenever it is not the backend's default alias (`jev-latest` or `nimble:9b`). Defaults to [jev_verbose()].
+#' @param backend `'typesafe'` for TypeSafe's hosted API or `'ollama'` for a local Ollama server, which needs no API key and serves `nimble:9b` at `OLLAMA_HOST` (default `http://localhost:11434`). Defaults to [jev_backend()]. Nimble accepts at most 64 questions per request, a prompt that fits in 8,192 tokens, and a body of at most 64 KiB; coal checks only the question count.
 #'
 #' @return A list of `httr2_request` objects, one per element of `state`, in the same order.
 #' @export
@@ -19,13 +20,15 @@
 #' reqs = jev_request('Help! My payouts have been failing.', spec)
 #' reqs[[1]]
 #' }
-jev_request = function(state, questions, model = jev_default_model(), rpm = 1000, verbose = jev_verbose()) {
+jev_request = function(state, questions, model = jev_default_model(backend), rpm = 1000, verbose = jev_verbose(), backend = jev_backend()) {
+    check_backend(backend)
     state = check_state(state)
     check_questions(questions)
     check_string(model, arg = 'model')
-    if (verbose && model != 'jev-latest') cli_inform('Using model {.val {model}}.')
+    check_question_count(questions, backend)
+    if (verbose && model != backend_alias(backend)) cli_inform('Using model {.val {model}}.')
 
-    base = jev_base_request(rpm) |>
+    base = jev_base_request(rpm, backend) |>
         req_url_path_append('v1', 'systemone')
 
     lapply(state, function(one_state) {
@@ -37,9 +40,8 @@ jev_request = function(state, questions, model = jev_default_model(), rpm = 1000
 #'
 #' Shared by [jev_request()] and [jev_models()]. `req_auth_bearer_token()` marks the key as a secret, so it is redacted when a request is printed.
 #' @noRd
-jev_base_request = function(rpm = 1000) {
-    request(jev_base_url()) |>
-        req_auth_bearer_token(jev_key()) |>
+jev_base_request = function(rpm = 1000, backend = jev_backend()) {
+    base = request(jev_base_url(backend)) |>
         req_user_agent('coal (R client for Jev)') |>
         req_timeout(10) |>
         req_error(body = jev_error_body) |>
@@ -50,8 +52,27 @@ jev_base_request = function(rpm = 1000) {
             is_transient = jev_is_transient,
             backoff = jev_backoff,
             after = jev_retry_after
-        ) |>
+        )
+
+    ## A local Ollama server needs neither a key nor a rate limit.
+    if (backend == 'ollama') return(base)
+    base |>
+        req_auth_bearer_token(jev_key()) |>
         req_throttle(capacity = rpm, fill_time_s = 60)
+}
+
+#' Nimble answers at most 64 questions per request
+#' @noRd
+check_question_count = function(questions, backend, call = caller_env()) {
+    max_questions = 64L
+    if (backend == 'ollama' && length(questions) > max_questions) {
+        cli_abort(
+            c('The {.val ollama} backend accepts at most {max_questions} questions per request, not {length(questions)}.',
+              'i' = 'Split {.arg questions} into groups of {max_questions} or fewer and call {.fn jev} once per group.'),
+            call = call
+        )
+    }
+    invisible(questions)
 }
 
 # Retry policy ----

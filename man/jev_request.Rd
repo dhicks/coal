@@ -7,9 +7,10 @@
 jev_request(
   state,
   questions,
-  model = jev_default_model(),
+  model = jev_default_model(backend),
   rpm = 1000,
-  verbose = jev_verbose()
+  verbose = jev_verbose(),
+  backend = jev_backend()
 )
 }
 \arguments{
@@ -21,7 +22,9 @@ jev_request(
 
 \item{rpm}{Requests per minute to throttle to. The documented limit is 1,200.}
 
-\item{verbose}{If \code{TRUE}, print a message naming the model whenever it is not \code{jev-latest}. Defaults to \code{\link[=jev_verbose]{jev_verbose()}}.}
+\item{verbose}{If \code{TRUE}, print a message naming the model whenever it is not the backend's default alias (\code{jev-latest} or \verb{nimble:9b}). Defaults to \code{\link[=jev_verbose]{jev_verbose()}}.}
+
+\item{backend}{\code{'typesafe'} for TypeSafe's hosted API or \code{'ollama'} for a local Ollama server, which needs no API key and serves \verb{nimble:9b} at \code{OLLAMA_HOST} (default \verb{http://localhost:11434}). Defaults to \code{\link[=jev_backend]{jev_backend()}}. Nimble accepts at most 64 questions per request, a prompt that fits in 8,192 tokens, and a body of at most 64 KiB; coal checks only the question count.}
 }
 \value{
 A list of \code{httr2_request} objects, one per element of \code{state}, in the same order.

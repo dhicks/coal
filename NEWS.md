@@ -8,4 +8,5 @@
 - `jev_default_model()` reads the `coal.model` option before `TYPESAFE_DEFAULT_MODEL`, so a model can be chosen per call, per session, or per environment; the default stays `jev-latest`.
 - Added a `verbose` argument to `jev()` and `jev_request()` and a `coal.verbose` option (`jev_verbose()`); any model other than `jev-latest` prints a message naming it unless `verbose` is `FALSE`.
 - Requests carry the Python SDK's timeout and retry policy: a 10 second timeout, three tries within a 30 second budget, backoff doubling from 0.5s to a 5s cap with jitter, and `Retry-After` and `retry-after-ms` honored. 408, 429, and 5xx are retried; 401 and 422 are not.
+- Added a `backend` argument to `jev()`, `jev_request()`, and `jev_models()`, plus `jev_backend()`, the `coal.backend` option, and `TYPESAFE_BACKEND`; `backend = 'ollama'` sends the same requests to a local Ollama server (`OLLAMA_HOST`, default `http://localhost:11434`) running `nimble:9b`, with no API key and a 64-question limit.
 - A state that fails returns a row of `NA` answers with the message in `.jev_error`; `on_error = 'stop'` raises instead, naming which state failed.
